@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f7d4f">
+<title>Ricette per Joplin</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: pratico, da cucina. IDEA: il mazzetto di erbe sul passe. PICTURE: la pila di screenshot come comande.
+   COLOUR/TYPE: verde basilico, salvia chiara, inchiostro; Outfit. LAYOUT: una colonna, passi 1-2-3-4 dall'alto in basso. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfdfb,#0f1a14);--card:light-dark(#eaf4ec,#18281f);--ink:light-dark(#14261b,#e6f2e9);--mut:light-dark(#557060,#9db8a6);--acc:light-dark(#2f7d4f,#5fbf84);--on:light-dark(#ffffff,#0b140f);--head:#2f7d4f;--line:light-dark(#cfe3d4,#2c4436)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:linear-gradient(135deg,#2f7d4f,#1f5c39);color:#fff;padding:22px max(5vw,16px) 18px}
+h1{margin:0;font-size:30px;line-height:1.05;font-weight:800}
+header p{margin:6px 0 0;opacity:.92}
+main{max-width:720px;margin:0 auto;padding:16px max(4vw,14px) 60px}
+h2{font-size:19px;margin:28px 0 10px;display:flex;gap:10px;align-items:center}
+h2 b{background:var(--acc);color:var(--on);border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:15px;flex:none}
+.btn{font:600 16px Outfit,sans-serif;min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--acc);background:var(--bg);color:var(--acc);cursor:pointer}
+.btn.main{background:var(--acc);color:var(--on)}
+.btn:disabled{opacity:.45}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.pick{display:block;border:2px dashed var(--line);border-radius:16px;padding:26px 16px;text-align:center;cursor:pointer;background:var(--card)}
+.pick strong{display:block;font-size:18px;color:var(--acc)}
+.pick span{color:var(--mut);font-size:14px}
+#files{position:absolute;opacity:0;width:1px;height:1px}
+.list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.list li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:8px}
+.list img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+.list small{display:block;color:var(--mut)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.mini{min-width:44px;min-height:44px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer;border-radius:8px}
+label.f{display:block;font-weight:600;margin:12px 0 4px}
+.fld{flex:1 1 180px}
+input[type=text],input[type=email],textarea,select{width:100%;font:16px/1.5 Outfit,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+textarea{min-height:340px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.opt{display:flex;gap:10px;align-items:center;margin:10px 0;min-height:44px}
+.opt input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.msg{min-height:24px;color:var(--mut);margin:10px 0 0}
+.note{font-size:14px;color:var(--mut);margin:8px 0 0}
+.help{background:var(--card);border-radius:14px;padding:4px 16px;margin-top:28px}
+.help summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.help li{margin-bottom:6px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+#install{background:#fff;color:#1f5c39;border-color:#fff}
+.thumb{padding:0;border:0;background:none;cursor:zoom-in;border-radius:8px;width:56px;height:56px}
+.thumb:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.acts{display:flex}
+.btn.warn{border-color:#b3412f;color:#b3412f}
+.btn.warn.armed{background:#b3412f;color:#fff}
+/* anteprima a tutto schermo */
+dialog#viewer{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0b140f;color:#e6f2e9}
+dialog#viewer::backdrop{background:#0b140f}
+.vwrap{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%}
+.vtop,.vbot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:#14261b}
+.vtop strong{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.vimg{overflow:auto;display:grid;place-items:center;touch-action:pan-x pan-y pinch-zoom}
+.vimg img{max-width:100%;max-height:100%;object-fit:contain}
+.vimg.zoom{place-items:start}
+.vimg.zoom img{max-width:none;max-height:none;width:200%}
+.vbot .btn,.vtop .btn{border-color:#5fbf84;color:#e6f2e9;background:transparent;min-height:44px;padding:0 12px}
+.vbot .btn.main{background:#5fbf84;color:#0b140f}
+.vtext{max-height:22vh;overflow:auto;margin:0;padding:8px 12px;background:#0f1a14;font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;color:#9db8a6}
+.vtext:empty{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Ricette per Joplin</h1>
+    <p>Screenshot → testo → traduzione → una sola nota da importare.</p>
+  </div>
+  <button class="btn" id="install" hidden>Installa l'app</button>
+</header>
+<main>
+  <h2><b>1</b>Scegli gli screenshot</h2>
+  <label class="pick" for="files">
+    <strong>Tocca per scegliere le immagini</strong>
+    <span>Anche 10 o più insieme. Tocca una miniatura per vederla grande e cambiarne l'ordine.</span>
+  </label>
+  <input id="files" type="file" accept="image/*" multiple>
+  <ul class="list" id="list"></ul>
+
+  <h2><b>2</b>Leggi il testo</h2>
+  <div class="row">
+    <div class="fld"><label class="f" for="title">Titolo della nota</label>
+      <input id="title" type="text" placeholder="Es. Strangolapreti al burro e salvia"></div>
+    <div class="fld"><label class="f" for="ocrLang">Lingua degli screenshot</label>
+      <select id="ocrLang">
+        <option value="ita">Italiano</option><option value="eng">Inglese</option>
+        <option value="fra">Francese</option><option value="deu">Tedesco</option>
+        <option value="spa">Spagnolo</option>
+      </select></div>
+  </div>
+  <div class="opt"><input id="clean" type="checkbox" checked><label for="clean">Ricomponi le righe spezzate e trasforma gli ingredienti in elenco</label></div>
+  <div class="opt"><input id="heads" type="checkbox"><label for="heads">Un titoletto per ogni screenshot (utile se sono ricette diverse)</label></div>
+  <div class="row"><button class="btn main" id="go" disabled>Estrai il testo</button></div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+
+  <h2><b>3</b>Traduci (facoltativo)</h2>
+  <div class="row">
+    <div class="fld"><label class="f" for="toLang">Traduci in</label>
+      <select id="toLang">
+        <option value="it">Italiano</option><option value="en">Inglese</option>
+        <option value="fr">Francese</option><option value="de">Tedesco</option>
+        <option value="es">Spagnolo</option>
+      </select></div>
+    <button class="btn main" id="tr">Traduci</button>
+    <button class="btn" id="undo" disabled>Torna all'originale</button>
+  </div>
+  <p class="msg" id="tmsg" aria-live="polite"></p>
+  <details class="note">
+    <summary>Limite di traduzione e privacy</summary>
+    <p>La traduzione usa il servizio gratuito MyMemory: solo il testo della ricetta viene inviato a quel servizio, mai le immagini. Senza email traduce circa 5.000 caratteri al giorno (2-3 ricette); con un'email arriva a 50.000.</p>
+    <label class="f" for="email">Email per alzare il limite (facoltativa)</label>
+    <input id="email" type="email" autocomplete="email" placeholder="nome@esempio.it">
+  </details>
+
+  <h2><b>4</b>Controlla e manda a Joplin</h2>
+  <textarea id="out" placeholder="Qui comparirà il testo in formato Markdown. Puoi correggerlo prima di salvarlo."></textarea>
+  <div class="row" style="margin-top:12px">
+    <button class="btn main" id="share">Condividi con Joplin</button>
+    <button class="btn" id="dl">Scarica file .md</button>
+    <button class="btn" id="copy">Copia</button>
+  </div>
+  <div class="row" style="margin-top:22px">
+    <button class="btn warn" id="reset">Ricomincia da capo</button>
+  </div>
+  <p class="msg" id="rmsg" aria-live="polite"></p>
+
+  <details class="help">
+    <summary>Come importarla in Joplin</summary>
+    <ul>
+      <li><strong>Dal cellulare:</strong> "Condividi con Joplin" → scegli Joplin: si crea subito una nuova nota. In alternativa "Copia" e incolla in una nota nuova.</li>
+      <li><strong>Dal computer:</strong> "Scarica file .md", poi in Joplin <em>File → Importa → MD - Markdown (file)</em>.</li>
+      <li>La prima volta, per ogni lingua degli screenshot, l'app scarica il modulo di lettura (pochi MB): serve la connessione. Poi resta salvato.</li>
+      <li><strong>Dalla galleria:</strong> con l'app installata, seleziona le foto → Condividi → "Ricette Joplin".</li>
+    </ul>
+  </details>
+</main>
+
+<dialog id="viewer" aria-label="Anteprima screenshot">
+  <div class="vwrap">
+    <div class="vtop">
+      <strong id="vname"></strong>
+      <button class="btn" id="vzoom">Ingrandisci</button>
+      <button class="btn" id="vclose">Chiudi ✕</button>
+    </div>
+    <div class="vimg" id="vbox"><img id="vimg" alt=""></div>
+    <div>
+      <pre class="vtext" id="vtext"></pre>
+      <div class="vbot">
+        <button class="btn" id="vprev" aria-label="Foto precedente">‹ Prec.</button>
+        <button class="btn main" id="vup">Leggi prima</button>
+        <span id="vpos"></span>
+        <button class="btn main" id="vdown">Leggi dopo</button>
+        <button class="btn" id="vnext" aria-label="Foto successiva">Succ. ›</button>
+        <button class="btn" id="vdel">Elimina</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script src="tess/tesseract.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const items = []; // {file, url, text, pct}
+let worker = null, workerLang = '', busy = false, current = -1, original = null;
+const OCR2ISO = {ita:'it', eng:'en', fra:'fr', deu:'de', spa:'es'};
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+try { const e = localStorage.getItem('rj-email'); if (e) $('email').value = e; } catch {}
+$('email').addEventListener('change', () => { try { localStorage.setItem('rj-email', $('email').value.trim()); } catch {} });
+
+function render(){
+  $('list').innerHTML = items.map((it,i) => `
+    <li>
+      <button class="thumb" data-a="view" data-i="${i}" aria-label="Apri anteprima ${i+1}"><img src="${it.url}" alt=""></button>
+      <div><strong>${i+1}. ${esc(it.file.name)}</strong>
+        <small>${it.text != null ? 'Letto ✓' : it.pct ? 'Lettura ' + it.pct + '%' : 'In attesa'}</small>
+        <div class="bar"><i style="width:${it.text != null ? 100 : it.pct||0}%"></i></div></div>
+      <div class="acts">
+        <button class="mini" data-a="up" data-i="${i}" aria-label="Sposta su" ${i?'':'disabled'}>↑</button>
+        <button class="mini" data-a="down" data-i="${i}" aria-label="Sposta giù" ${i<items.length-1?'':'disabled'}>↓</button>
+        <button class="mini" data-a="del" data-i="${i}" aria-label="Rimuovi">✕</button>
+      </div>
+    </li>`).join('');
+  $('go').disabled = busy || !items.length;
+  $('tr').disabled = busy;
+}
+
+$('files').addEventListener('change', e => {
+  for (const f of e.target.files) items.push({file:f, url:URL.createObjectURL(f), text:null, pct:0});
+  e.target.value = '';
+  render();
+});
+
+// Sposta/elimina: usato sia dalla lista sia dall'anteprima
+function move(i, d){
+  const j = i + d;
+  if (j < 0 || j >= items.length) return i;
+  [items[i], items[j]] = [items[j], items[i]];
+  render(); build();
+  return j;
+}
+function remove(i){
+  URL.revokeObjectURL(items[i].url);
+  items.splice(i,1);
+  render(); build();
+  if (!items.length) $('out').value = '';
+}
+
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +b.dataset.i, a = b.dataset.a;
+  if (a === 'view') return openViewer(i);
+  if (busy) return;
+  if (a === 'del') remove(i);
+  if (a === 'up') move(i, -1);
+  if (a === 'down') move(i, 1);
+});
+
+/* ---------- Anteprima a tutto schermo ---------- */
+let vi = 0;
+function showViewer(){
+  const it = items[vi];
+  if (!it){ $('viewer').close(); return; }
+  $('vimg').src = it.url;
+  $('vname').textContent = it.file.name;
+  $('vpos').textContent = `${vi+1} di ${items.length}`;
+  $('vtext').textContent = it.text ? it.text.trim() : '';
+  $('vprev').disabled = vi === 0;
+  $('vnext').disabled = vi === items.length - 1;
+  $('vup').disabled = busy || vi === 0;
+  $('vdown').disabled = busy || vi === items.length - 1;
+  $('vdel').disabled = busy;
+}
+function openViewer(i){
+  vi = i;
+  $('vbox').classList.remove('zoom'); $('vzoom').textContent = 'Ingrandisci';
+  showViewer();
+  if (!$('viewer').open) $('viewer').showModal();
+}
+$('vclose').addEventListener('click', () => $('viewer').close());
+$('vprev').addEventListener('click', () => { if (vi > 0){ vi--; showViewer(); } });
+$('vnext').addEventListener('click', () => { if (vi < items.length-1){ vi++; showViewer(); } });
+$('vup').addEventListener('click', () => { vi = move(vi, -1); showViewer(); });
+$('vdown').addEventListener('click', () => { vi = move(vi, 1); showViewer(); });
+$('vdel').addEventListener('click', () => { remove(vi); vi = Math.min(vi, items.length-1); showViewer(); });
+$('vzoom').addEventListener('click', () => {
+  const z = $('vbox').classList.toggle('zoom');
+  $('vzoom').textContent = z ? 'Adatta' : 'Ingrandisci';
+});
+// scorrimento a sinistra/destra per cambiare foto (solo quando non è ingrandita)
+let sx = null;
+$('vbox').addEventListener('touchstart', e => { sx = e.touches.length === 1 ? e.touches[0].clientX : null; }, {passive:true});
+$('vbox').addEventListener('touchend', e => {
+  if (sx === null || $('vbox').classList.contains('zoom')) return;
+  const dx = e.changedTouches[0].clientX - sx; sx = null;
+  if (Math.abs(dx) > 60) (dx < 0 ? $('vnext') : $('vprev')).click();
+});
+document.addEventListener('keydown', e => {
+  if (!$('viewer').open) return;
+  if (e.key === 'ArrowLeft') $('vprev').click();
+  if (e.key === 'ArrowRight') $('vnext').click();
+});
+
+// Cambiando lingua, gli screenshot vanno riletti con il modulo giusto
+$('ocrLang').addEventListener('change', () => {
+  if (busy) return;
+  items.forEach(it => { it.text = null; it.pct = 0; });
+  render();
+  if (items.length) $('msg').textContent = 'Lingua cambiata: premi di nuovo "Estrai il testo".';
+});
+
+async function getWorker(){
+  const lang = $('ocrLang').value;
+  if (worker && workerLang === lang) return worker;
+  if (worker){ await worker.terminate(); worker = null; }
+  $('msg').textContent = 'Preparo il lettore di testo…';
+  // Motore e italiano sono dentro l'app (funzionano offline); le altre lingue
+  // si scaricano la prima volta e poi restano salvate nel telefono
+  const base = new URL('tess/', location.href).href;
+  const opts = { workerPath: base + 'worker.min.js', corePath: base, workerBlobURL: false };
+  if (lang === 'ita') opts.langPath = base + 'lang';
+  worker = await Tesseract.createWorker(lang, 1, {
+    ...opts,
+    logger: m => {
+      if (m.status === 'recognizing text' && current >= 0){
+        items[current].pct = Math.round(m.progress*100); render();
+      } else if (m.status && m.status.includes('loading')) {
+        $('msg').textContent = 'Scarico il modulo della lingua… ' + Math.round((m.progress||0)*100) + '%';
+      }
+    }
+  });
+  workerLang = lang;
+  return worker;
+}
+
+// Ingrandisce le immagini piccole: l'OCR legge meglio caratteri più grandi
+function prep(item){
+  return new Promise((ok, ko) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = img.width < 1000 ? 2 : 1;
+      const c = document.createElement('canvas');
+      c.width = img.width*k; c.height = img.height*k;
+      const g = c.getContext('2d');
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(img, 0, 0, c.width, c.height);
+      ok(c);
+    };
+    img.onerror = () => ko(new Error('immagine non leggibile'));
+    img.src = item.url;
+  });
+}
+
+const BULLET = /^[-•·*▪●◦–]\s*/;
+const QTY = /^\d+([.,/]\d+)?\s*(g|gr|kg|ml|cl|dl|l|oz|lb|cups?|tbsp|tsp|cucchiai\w*|cucchiaini?|tazz[ae]|pizzic\w*|spicchi?|uov[ao]|eggs?|foglie?|rametti?|bustin[ae]|cubett[oi]|fett[ae]|etti?)\b/i;
+const QB = /\bq\.?\s?b\.?$/i;
+const STEP = /^\d+[.)]\s+/;
+const HEAD = /^(ingredienti|preparazione|procedimento|dosi|note|consigli|per \d+ person\w*|ingredients|method|directions|instructions|ingrédients|préparation|zutaten|zubereitung|ingredientes|preparación)\b.{0,25}$/i;
+
+function tidy(raw){
+  if (!$('clean').checked) return raw.trim();
+  const out = [];
+  for (const l of raw.replace(/\r/g,'').split('\n').map(s => s.replace(/\s+/g,' ').trim())){
+    const prev = out[out.length-1];
+    if (!l){ if (out.length && prev !== '') out.push(''); continue; }
+    if (HEAD.test(l)){ if (prev) out.push(''); out.push('### ' + l.replace(/[:：]$/,'')); out.push(''); continue; }
+    if (STEP.test(l)){ out.push(l); continue; }
+    if (BULLET.test(l) || QTY.test(l) || QB.test(l)){ out.push('- ' + l.replace(BULLET,'')); continue; }
+    // riga spezzata a metà frase: la unisce alla precedente
+    if (prev && !prev.startsWith('### ') && !prev.startsWith('- ') && !/[.!?:]$/.test(prev)){
+      out[out.length-1] = prev.endsWith('-') ? prev.slice(0,-1) + l : prev + ' ' + l;
+    } else out.push(l);
+  }
+  return out.join('\n').replace(/\n{3,}/g,'\n\n')
+    .replace(/^(- .*)\n\n(?=- )/gm, '$1\n')                   // elenco ingredienti compatto
+    .replace(/^(- .*)\n\n(?=- )/gm, '$1\n')
+    .replace(/^(\d+[.)] .*)\n\n(?=\d+[.)] )/gm, '$1\n')       // passaggi numerati compatti
+    .replace(/^(\d+[.)] .*)\n\n(?=\d+[.)] )/gm, '$1\n')
+    .trim();
+}
+
+function build(){
+  const read = items.filter(it => it.text != null);
+  if (!read.length) return;
+  const t = $('title').value.trim() || 'Ricetta';
+  const many = $('heads').checked;
+  const body = read.map((it,i) => (many ? `## ${i+1}. ${it.file.name.replace(/\.[^.]+$/,'')}\n\n` : '') + tidy(it.text)).join('\n\n');
+  $('out').value = `# ${t}\n\n${body}\n`;
+  original = null; $('undo').disabled = true; $('tmsg').textContent = '';
+}
+
+$('go').addEventListener('click', async () => {
+  busy = true; render();
+  try {
+    const w = await getWorker();
+    for (let i=0;i<items.length;i++){
+      if (items[i].text != null) continue;
+      current = i;
+      $('msg').textContent = `Leggo lo screenshot ${i+1} di ${items.length}…`;
+      const { data } = await w.recognize(await prep(items[i]));
+      items[i].text = data.text || '';
+      render();
+    }
+    current = -1;
+    build();
+    $('msg').textContent = 'Fatto. Se serve traducilo, poi controlla il testo e mandalo a Joplin.';
+  } catch(err){
+    $('msg').textContent = 'Non sono riuscito a leggere: ' + (err && err.message || err) + '. Controlla la connessione e riprova.';
+  }
+  busy = false; current = -1; render();
+});
+
+$('title').addEventListener('input', build);
+$('clean').addEventListener('change', build);
+$('heads').addEventListener('change', build);
+
+/* ---------- Traduzione (MyMemory) ---------- */
+const bytes = s => new TextEncoder().encode(s).length;
+const deEnt = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+
+// Spezza le righe lunghe in pezzi sotto i 500 byte ammessi dal servizio
+function pieces(text){
+  if (bytes(text) <= 450) return [text];
+  const out = []; let cur = '';
+  for (const s of text.split(/(?<=[.!?;:,])\s+/)){
+    const next = cur ? cur + ' ' + s : s;
+    if (bytes(next) > 450 && cur){ out.push(cur); cur = s; } else cur = next;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+const cache = new Map();
+async function translate(text, from, to){
+  const key = from + to + text;
+  if (cache.has(key)) return cache.get(key);
+  const de = $('email').value.trim();
+  const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) +
+    '&langpair=' + from + '|' + to + (de ? '&de=' + encodeURIComponent(de) : '');
+  const r = await fetch(url);
+  const j = await r.json();
+  const st = String(j.responseStatus);
+  const res = deEnt(j.responseData && j.responseData.translatedText || '');
+  if (st === '429' || /MYMEMORY WARNING/i.test(res)) throw new Error('limite giornaliero raggiunto');
+  if (st !== '200') throw new Error(j.responseDetails || 'servizio non disponibile');
+  cache.set(key, res);
+  return res;
+}
+
+$('tr').addEventListener('click', async () => {
+  const src = original ?? $('out').value;
+  if (!src.trim()){ $('tmsg').textContent = 'Prima estrai il testo.'; return; }
+  const from = OCR2ISO[$('ocrLang').value], to = $('toLang').value;
+  if (from === to){ $('tmsg').textContent = 'Il testo è già in questa lingua: scegli un\'altra lingua di destinazione.'; return; }
+  busy = true; render();
+  const lines = src.split('\n');
+  const todo = lines.filter(l => /\p{L}/u.test(l)).length;
+  let done = 0;
+  try {
+    const out = [];
+    for (const l of lines){
+      const m = l.match(/^(\s*(?:#{1,6}\s+|-\s+|\d+[.)]\s+)?)(.*)$/);
+      if (!/\p{L}/u.test(m[2])){ out.push(l); continue; }
+      const parts = [];
+      for (const p of pieces(m[2])) parts.push(await translate(p, from, to));
+      out.push(m[1] + parts.join(' '));
+      $('tmsg').textContent = `Traduco… ${++done} di ${todo} righe`;
+    }
+    if (original === null) original = src;
+    $('out').value = out.join('\n');
+    $('undo').disabled = false;
+    $('tmsg').textContent = 'Tradotto. Ricontrolla dosi e termini tecnici prima di salvare.';
+  } catch(err){
+    const why = navigator.onLine === false || /fetch|network/i.test(String(err && err.message)) ? 'per tradurre serve la connessione a internet' : (err && err.message || err);
+    $('tmsg').textContent = 'Traduzione interrotta: ' + why + '. Il testo originale è rimasto com\'era.';
+  }
+  busy = false; render();
+});
+
+$('undo').addEventListener('click', () => {
+  if (original === null) return;
+  $('out').value = original; original = null;
+  $('undo').disabled = true; $('tmsg').textContent = 'Ripristinato il testo originale.';
+});
+
+/* ---------- Uscita verso Joplin ---------- */
+const fname = () => (($('title').value.trim() || 'Ricetta').replace(/[^\p{L}\p{N} _-]/gu,'').trim() || 'Ricetta') + '.md';
+const empty = () => { if ($('out').value.trim()) return false; $('msg').textContent = 'Prima estrai il testo.'; return true; };
+
+$('dl').addEventListener('click', () => {
+  if (empty()) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([$('out').value], {type:'text/markdown'}));
+  a.download = fname();
+  document.body.appendChild(a); a.click(); a.remove();
+  $('msg').textContent = 'File salvato: ' + fname();
+});
+
+$('copy').addEventListener('click', async () => {
+  if (empty()) return;
+  try { await navigator.clipboard.writeText($('out').value); $('msg').textContent = 'Copiato: ora incollalo in una nuova nota di Joplin.'; }
+  catch { $('out').select(); $('msg').textContent = 'Testo selezionato: tieni premuto e scegli Copia.'; }
+});
+
+$('share').addEventListener('click', async () => {
+  if (empty()) return;
+  if (!navigator.share){ $('msg').textContent = 'Questo browser non permette la condivisione: usa Copia o Scarica.'; return; }
+  try { await navigator.share({ title: $('title').value.trim() || 'Ricetta', text: $('out').value }); }
+  catch(e){ if (e.name !== 'AbortError') $('msg').textContent = 'Condivisione non riuscita: usa Copia o Scarica.'; }
+});
+
+/* ---------- Ricomincia da capo (due tocchi per evitare errori) ---------- */
+let armTimer = null;
+$('reset').addEventListener('click', () => {
+  const b = $('reset');
+  if (!b.classList.contains('armed')){
+    b.classList.add('armed'); b.textContent = 'Tocca ancora per cancellare tutto';
+    armTimer = setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Ricomincia da capo'; }, 4000);
+    return;
+  }
+  clearTimeout(armTimer);
+  items.forEach(it => URL.revokeObjectURL(it.url));
+  items.length = 0;
+  $('out').value = ''; $('title').value = '';
+  original = null; $('undo').disabled = true;
+  ['msg','tmsg'].forEach(id => $(id).textContent = '');
+  b.classList.remove('armed'); b.textContent = 'Ricomincia da capo';
+  $('rmsg').textContent = 'Tutto pulito: pronta per una nuova ricetta.';
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+/* ---------- Foto arrivate da "Condividi" nella galleria ---------- */
+async function takeShared(){
+  const p = new URLSearchParams(location.search);
+  if (!p.has('shared')) return;
+  history.replaceState(null, '', location.pathname);
+  if (!('caches' in window)) return;
+  const cache = await caches.open('shared-files');
+  const keys = await cache.keys();
+  keys.sort((a,b) => +a.url.split('/').pop() - +b.url.split('/').pop());
+  for (const k of keys){
+    const r = await cache.match(k);
+    const blob = await r.blob();
+    const name = decodeURIComponent(r.headers.get('X-Name') || 'foto.png');
+    const f = new File([blob], name, {type: blob.type});
+    items.push({file:f, url:URL.createObjectURL(f), text:null, pct:0});
+    await cache.delete(k);
+  }
+  render();
+  if (keys.length) $('msg').textContent = `Ricevute ${keys.length} foto dalla galleria: controlla l'ordine e premi "Estrai il testo".`;
+}
+
+/* ---------- Installazione come app e uso offline ---------- */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('install').hidden = false; });
+$('install').addEventListener('click', async () => {
+  if (!installEvt) return;
+  installEvt.prompt();
+  await installEvt.userChoice.catch(() => {});
+  installEvt = null; $('install').hidden = true;
+});
+window.addEventListener('appinstalled', () => { $('install').hidden = true; });
+if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:'){
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+render();
+takeShared().catch(() => {});
+}
+</script>
+</body>
+</html>
