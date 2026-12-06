@@ -1,0 +1,28 @@
+{
+  "name": "Ricette per Joplin",
+  "short_name": "Ricette Joplin",
+  "description": "Legge il testo dagli screenshot delle ricette e crea un'unica nota per Joplin.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfdfb",
+  "theme_color": "#2f7d4f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "share_target": {
+    "action": "./share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "files": [
+        { "name": "images", "accept": ["image/*", ".png", ".jpg", ".jpeg", ".webp"] }
+      ]
+    }
+  }
+}
